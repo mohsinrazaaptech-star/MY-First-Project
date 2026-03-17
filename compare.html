@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Products | Liberty Electronics</title>
+  <link rel="shortcut icon" href="img/monogram-removebg-preview (2).png" type="image/x-icon">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark p-3">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="Home.html">
+          <img src="img/monogram-removebg-preview (2).png" alt="Liberty Electronics" height="50">
+          <span class="logo-text ms-2">Liberty Electronics</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigationbar">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-center" id="navigationbar">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item"><a href="Home.html" class="nav-link">Home</a></li>
+            <li class="nav-item"><a href="product.html" class="nav-link">Products</a></li>
+            <li class="nav-item"><a href="brands.html" class="nav-link">Brands</a></li>
+            <li class="nav-item"><a href="compare.html" class="nav-link">Compare</a></li>
+            <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+            <li class="nav-item"><a href="contact.html" class="nav-link">Contact Us</a></li>
+          </ul>
+          <ul class="navbar-nav">
+            <li class="nav-item"><a href="contact.html"><button class="btn btn-primary ms-2" style="border-radius:5px;">Login</button></a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section>
+    <div class="container mt-4">
+      <h2 class="section-title"><i>Compare Products</i></h2>
+      <center><div class="line"></div></center>
+      <p class="text-center text-muted mb-4">Select up to 4 products below to compare their features side by side.</p>
+
+      <!-- Product selectors -->
+      <div class="row mb-4">
+        <div class="col-md-3 mb-2">
+          <label class="form-label">Product 1</label>
+          <select id="compareSelect1" class="form-select"><option value="">-- Choose --</option></select>
+        </div>
+        <div class="col-md-3 mb-2">
+          <label class="form-label">Product 2</label>
+          <select id="compareSelect2" class="form-select"><option value="">-- Choose --</option></select>
+        </div>
+        <div class="col-md-3 mb-2">
+          <label class="form-label">Product 3</label>
+          <select id="compareSelect3" class="form-select"><option value="">-- Choose --</option></select>
+        </div>
+        <div class="col-md-3 mb-2">
+          <label class="form-label">Product 4</label>
+          <select id="compareSelect4" class="form-select"><option value="">-- Choose --</option></select>
+        </div>
+      </div>
+      <div class="text-center mb-4">
+        <button type="button" class="btn btn-dark" id="compareBtn">Compare Selected</button>
+        <button type="button" class="btn btn-outline-secondary ms-2" id="clearCompareBtn">Clear</button>
+      </div>
+
+      <!-- Comparison table -->
+      <div id="compareTableWrap" class="table-responsive" style="display: none;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th id="col1">Product 1</th>
+              <th id="col2">Product 2</th>
+              <th id="col3">Product 3</th>
+              <th id="col4">Product 4</th>
+            </tr>
+          </thead>
+          <tbody id="compareTableBody">
+          </tbody>
+        </table>
+      </div>
+
+      <div id="compareEmpty" class="text-center text-muted py-4">
+        Select at least two products and click "Compare Selected" to see the comparison table.
+      </div>
+    </div>
+  </section>
+
+  <div class="moh2" id="footer2"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script src="products-data.js"></script>
+  <script>
+    (function() {
+      var selects = [
+        document.getElementById('compareSelect1'),
+        document.getElementById('compareSelect2'),
+        document.getElementById('compareSelect3'),
+        document.getElementById('compareSelect4')
+      ];
+      var opts = LIBERTY_PRODUCTS.map(function(p) {
+        return '<option value="' + p.id + '">' + p.name + ' (' + p.brand + ') - Rs.' + p.price + '</option>';
+      });
+      selects.forEach(function(sel) {
+        if (!sel) return;
+        opts.forEach(function(o) {
+          sel.innerHTML += o;
+        });
+      });
+
+      function getSelectedProducts() {
+        var ids = [];
+        selects.forEach(function(sel) {
+          if (sel && sel.value) ids.push(sel.value);
+        });
+        return LIBERTY_PRODUCTS.filter(function(p) { return ids.indexOf(p.id) !== -1; });
+      }
+
+      document.getElementById('compareBtn').addEventListener('click', function() {
+        var products = getSelectedProducts();
+        var wrap = document.getElementById('compareTableWrap');
+        var empty = document.getElementById('compareEmpty');
+        var tbody = document.getElementById('compareTableBody');
+        if (products.length < 2) {
+          wrap.style.display = 'none';
+          empty.style.display = 'block';
+          empty.textContent = 'Please select at least two products to compare.';
+          return;
+        }
+        empty.style.display = 'none';
+        var headers = ['Product', 'Brand', 'Price', 'Features'];
+        var rows = [
+          ['Name', products.map(function(p) { return p.name; })],
+          ['Brand', products.map(function(p) { return p.brand; })],
+          ['Price', products.map(function(p) { return 'Rs. ' + p.price; })],
+          ['Features', products.map(function(p) { return p.features || '—'; })]
+        ];
+        for (var c = 1; c <= 4; c++) {
+          var col = document.getElementById('col' + c);
+          if (col) col.textContent = products[c - 1] ? products[c - 1].name : '—';
+        }
+        tbody.innerHTML = '';
+        rows.forEach(function(r) {
+          var vals = r[1].slice();
+          while (vals.length < 4) vals.push('—');
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td><strong>' + r[0] + '</strong></td>';
+          for (var i = 0; i < 4; i++) {
+            tr.innerHTML += '<td>' + (vals[i] || '—') + '</td>';
+          }
+          tbody.appendChild(tr);
+        });
+        wrap.style.display = 'block';
+      });
+
+      document.getElementById('clearCompareBtn').addEventListener('click', function() {
+        selects.forEach(function(sel) { if (sel) sel.value = ''; });
+        document.getElementById('compareTableWrap').style.display = 'none';
+        document.getElementById('compareEmpty').style.display = 'block';
+        document.getElementById('compareEmpty').textContent = 'Select at least two products and click "Compare Selected" to see the comparison table.';
+      });
+    })();
+  </script>
+</body>
+</html>
